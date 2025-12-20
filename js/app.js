@@ -1,6 +1,7 @@
 // Variables globales para los gráficos
 let barChart = null;
 let lineChart = null;
+let waveChart = null;
 
 // Meses en español
 const meses = [
@@ -23,48 +24,134 @@ function formatCurrency(amount) {
 }
 
 /**
- * Lee y parsea datos desde un archivo CSV
- * @param {string} filePath - Ruta al archivo CSV
- * @returns {Promise<Array>} - Array de objetos con los datos parseados
+ * Muestra un mensaje de error en la interfaz
+ * @param {string} message - Mensaje de error a mostrar
  */
-async function loadCSV(filePath) {
+function showError(message) {
+    const errorDiv = document.getElementById('errorMessage');
+    errorDiv.textContent = message;
+    errorDiv.classList.add('show');
+    
+    // Ocultar el mensaje después de 5 segundos
+    setTimeout(() => {
+        errorDiv.classList.remove('show');
+    }, 5000);
+}
+
+/**
+ * Oculta el mensaje de error
+ */
+function hideError() {
+    const errorDiv = document.getElementById('errorMessage');
+    errorDiv.classList.remove('show');
+}
+
+/**
+ * Valida que los datos tengan la estructura correcta
+ * @param {Array} data - Array de objetos con datos de ventas
+ * @returns {Object} - { valid: boolean, message: string }
+ */
+function validateData(data) {
+    if (!Array.isArray(data) || data.length === 0) {
+        return {
+            valid: false,
+            message: 'El archivo debe contener un array de datos válido.'
+        };
+    }
+
+    // Verificar que cada objeto tenga Mes y Total de ventas
+    for (let i = 0; i < data.length; i++) {
+        const item = data[i];
+        const mes = item.Mes || item.mes;
+        const ventas = item['Total de ventas'] || item.ventas || item.total;
+
+        if (!mes) {
+            return {
+                valid: false,
+                message: `Error en la fila ${i + 1}: Falta el campo "Mes".`
+            };
+        }
+
+        if (ventas === undefined || ventas === null || ventas === '') {
+            return {
+                valid: false,
+                message: `Error en la fila ${i + 1}: Falta el campo "Total de ventas".`
+            };
+        }
+
+        const ventasNum = parseFloat(ventas);
+        if (isNaN(ventasNum) || ventasNum < 0) {
+            return {
+                valid: false,
+                message: `Error en la fila ${i + 1}: "Total de ventas" debe ser un número válido.`
+            };
+        }
+    }
+
+    return { valid: true, message: '' };
+}
+
+/**
+ * Parsea un archivo CSV desde texto
+ * @param {string} text - Contenido del archivo CSV
+ * @returns {Array} - Array de objetos con los datos parseados
+ */
+function parseCSV(text) {
+    const lines = text.split('\n').filter(line => line.trim() !== '');
+    
+    if (lines.length < 2) {
+        throw new Error('El archivo CSV debe tener al menos una fila de encabezados y una fila de datos.');
+    }
+    
+    // Parsear encabezados
+    const headers = lines[0].split(',').map(h => h.trim());
+    
+    // Verificar que existan los campos necesarios
+    const hasMes = headers.some(h => h.toLowerCase() === 'mes');
+    const hasVentas = headers.some(h => 
+        h.toLowerCase().includes('ventas') || 
+        h.toLowerCase().includes('total')
+    );
+    
+    if (!hasMes || !hasVentas) {
+        throw new Error('El archivo CSV debe contener columnas "Mes" y "Total de ventas" (o similar).');
+    }
+    
+    const data = [];
+    
+    // Parsear datos
+    for (let i = 1; i < lines.length; i++) {
+        const values = lines[i].split(',').map(v => v.trim());
+        const obj = {};
+        
+        headers.forEach((header, index) => {
+            obj[header] = values[index] || '';
+        });
+        
+        data.push(obj);
+    }
+    
+    return data;
+}
+
+/**
+ * Parsea un archivo JSON
+ * @param {string} text - Contenido del archivo JSON
+ * @returns {Array} - Array de objetos con los datos parseados
+ */
+function parseJSON(text) {
     try {
-        const response = await fetch(filePath);
-        const text = await response.text();
-        const lines = text.split('\n').filter(line => line.trim() !== '');
+        const data = JSON.parse(text);
         
-        // Saltar la primera línea (encabezados)
-        const headers = lines[0].split(',').map(h => h.trim());
-        const data = [];
-        
-        for (let i = 1; i < lines.length; i++) {
-            const values = lines[i].split(',').map(v => v.trim());
-            const obj = {};
-            headers.forEach((header, index) => {
-                obj[header] = values[index];
-            });
-            data.push(obj);
+        if (!Array.isArray(data)) {
+            throw new Error('El archivo JSON debe contener un array de objetos.');
         }
         
         return data;
     } catch (error) {
-        console.error('Error al cargar CSV:', error);
-        throw error;
-    }
-}
-
-/**
- * Lee y parsea datos desde un archivo JSON
- * @param {string} filePath - Ruta al archivo JSON
- * @returns {Promise<Array>} - Array de objetos con los datos parseados
- */
-async function loadJSON(filePath) {
-    try {
-        const response = await fetch(filePath);
-        const data = await response.json();
-        return data;
-    } catch (error) {
-        console.error('Error al cargar JSON:', error);
+        if (error instanceof SyntaxError) {
+            throw new Error('El archivo JSON tiene un formato inválido.');
+        }
         throw error;
     }
 }
@@ -81,7 +168,7 @@ function processData(data) {
         ventas: parseFloat(item['Total de ventas'] || item.ventas || item.total || 0)
     }));
     
-    // Ordenar por mes (asumiendo que los meses están numerados 1-12 o por nombre)
+    // Ordenar por mes
     processed.sort((a, b) => {
         const mesA = meses.indexOf(a.mes) !== -1 ? meses.indexOf(a.mes) : parseInt(a.mes) - 1;
         const mesB = meses.indexOf(b.mes) !== -1 ? meses.indexOf(b.mes) : parseInt(b.mes) - 1;
@@ -112,6 +199,54 @@ function calculatePromedioMensual(data) {
 }
 
 /**
+ * Crea un gráfico de ondas animado
+ */
+function createWaveChart() {
+    const canvas = document.getElementById('waveChart');
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    
+    let time = 0;
+    
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        ctx.strokeStyle = '#820933';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        
+        const centerY = canvas.height / 2;
+        const amplitude = 20;
+        const frequency = 0.02;
+        
+        for (let x = 0; x < canvas.width; x++) {
+            const y = centerY + Math.sin(x * frequency + time) * amplitude;
+            if (x === 0) {
+                ctx.moveTo(x, y);
+            } else {
+                ctx.lineTo(x, y);
+            }
+        }
+        
+        ctx.stroke();
+        
+        // Efecto de glow
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = '#820933';
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        
+        time += 0.1;
+        requestAnimationFrame(animate);
+    }
+    
+    animate();
+}
+
+/**
  * Actualiza las métricas en la interfaz
  * @param {Array} data - Array de objetos con datos de ventas
  */
@@ -119,8 +254,47 @@ function updateMetrics(data) {
     const totalAnual = calculateTotalAnual(data);
     const promedioMensual = calculatePromedioMensual(data);
     
+    // Actualizar valores principales
     document.getElementById('totalAnual').textContent = formatCurrency(totalAnual);
     document.getElementById('promedioMensual').textContent = formatCurrency(promedioMensual);
+    
+    // Calcular comparación mensual
+    if (data.length >= 2) {
+        const currentMonth = data[data.length - 1].ventas;
+        const prevMonth = data[data.length - 2].ventas;
+        const diff = ((currentMonth - prevMonth) / prevMonth) * 100;
+        
+        const comparisonPercent = Math.abs(diff).toFixed(0);
+        const comparisonArrow = document.getElementById('comparisonArrow');
+        const comparisonPercentEl = document.getElementById('comparisonPercent');
+        
+        comparisonPercentEl.textContent = comparisonPercent + '%';
+        comparisonArrow.style.transform = diff >= 0 ? 'rotate(0deg)' : 'rotate(180deg)';
+                comparisonArrow.style.color = diff >= 0 ? '#10b981' : '#820933';
+        
+        // Actualizar barras de comparación
+        const maxValue = Math.max(currentMonth, prevMonth);
+        const prevPercent = (prevMonth / maxValue) * 100;
+        const currentPercent = (currentMonth / maxValue) * 100;
+        
+        document.getElementById('prevMonthBar').style.width = prevPercent + '%';
+        document.getElementById('currentMonthBar').style.width = currentPercent + '%';
+        document.getElementById('prevMonthValue').textContent = formatCurrency(prevMonth);
+        document.getElementById('currentMonthValue').textContent = formatCurrency(currentMonth);
+    }
+    
+    // Actualizar barra de progreso del promedio
+    const maxPossible = totalAnual; // Usar total como referencia
+    const avgPercent = (promedioMensual / (maxPossible / data.length)) * 100;
+    document.getElementById('avgProgress').style.width = Math.min(avgPercent, 100) + '%';
+    document.getElementById('avgPercent').textContent = Math.min(Math.round(avgPercent), 100) + '%';
+    
+    // Crear gráfico de ondas
+    createWaveChart();
+    
+    // Ocultar sección de carga y mostrar dashboard
+    document.getElementById('uploadSection').style.display = 'none';
+    document.getElementById('dashboardContent').style.display = 'grid';
 }
 
 /**
@@ -145,21 +319,25 @@ function createBarChart(data) {
             datasets: [{
                 label: 'Ventas Mensuales',
                 data: ventas,
-                backgroundColor: 'rgba(52, 152, 219, 0.7)',
-                borderColor: 'rgba(52, 152, 219, 1)',
+                backgroundColor: 'rgba(130, 9, 51, 0.7)',
+                borderColor: '#820933',
                 borderWidth: 2,
-                borderRadius: 6
+                borderRadius: 8
             }]
         },
         options: {
             responsive: true,
-            maintainAspectRatio: true,
+            maintainAspectRatio: false,
             plugins: {
                 legend: {
-                    display: true,
-                    position: 'top'
+                    display: false
                 },
                 tooltip: {
+                    backgroundColor: 'rgba(30, 35, 60, 0.95)',
+                    titleColor: '#ffffff',
+                    bodyColor: '#ffffff',
+                    borderColor: '#820933',
+                    borderWidth: 1,
                     callbacks: {
                         label: function(context) {
                             return 'Ventas: ' + formatCurrency(context.parsed.y);
@@ -168,12 +346,24 @@ function createBarChart(data) {
                 }
             },
             scales: {
+                x: {
+                    ticks: {
+                        color: 'rgba(255, 255, 255, 0.7)'
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.1)'
+                    }
+                },
                 y: {
                     beginAtZero: true,
                     ticks: {
+                        color: 'rgba(255, 255, 255, 0.7)',
                         callback: function(value) {
                             return formatCurrency(value);
                         }
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.1)'
                     }
                 }
             }
@@ -203,27 +393,31 @@ function createLineChart(data) {
             datasets: [{
                 label: 'Tendencia de Ventas',
                 data: ventas,
-                borderColor: 'rgba(155, 89, 182, 1)',
-                backgroundColor: 'rgba(155, 89, 182, 0.1)',
-                borderWidth: 3,
+                borderColor: '#820933',
+                backgroundColor: 'rgba(130, 9, 51, 0.2)',
+                borderWidth: 2,
                 fill: true,
                 tension: 0.4,
-                pointRadius: 5,
-                pointHoverRadius: 7,
-                pointBackgroundColor: 'rgba(155, 89, 182, 1)',
+                pointRadius: 3,
+                pointHoverRadius: 5,
+                pointBackgroundColor: '#820933',
                 pointBorderColor: '#ffffff',
                 pointBorderWidth: 2
             }]
         },
         options: {
             responsive: true,
-            maintainAspectRatio: true,
+            maintainAspectRatio: false,
             plugins: {
                 legend: {
-                    display: true,
-                    position: 'top'
+                    display: false
                 },
                 tooltip: {
+                    backgroundColor: 'rgba(30, 35, 60, 0.95)',
+                    titleColor: '#ffffff',
+                    bodyColor: '#ffffff',
+                    borderColor: '#820933',
+                    borderWidth: 1,
                     callbacks: {
                         label: function(context) {
                             return 'Ventas: ' + formatCurrency(context.parsed.y);
@@ -232,12 +426,31 @@ function createLineChart(data) {
                 }
             },
             scales: {
+                x: {
+                    ticks: {
+                        color: 'rgba(255, 255, 255, 0.5)',
+                        font: {
+                            size: 10
+                        }
+                    },
+                    grid: {
+                        display: false
+                    }
+                },
                 y: {
                     beginAtZero: true,
                     ticks: {
+                        color: 'rgba(255, 255, 255, 0.5)',
+                        font: {
+                            size: 10
+                        },
                         callback: function(value) {
-                            return formatCurrency(value);
+                            const num = value / 1000;
+                            return num >= 1 ? num.toFixed(0) + 'K' : value;
                         }
+                    },
+                    grid: {
+                        color: 'rgba(255, 255, 255, 0.05)'
                     }
                 }
             }
@@ -246,45 +459,94 @@ function createLineChart(data) {
 }
 
 /**
- * Carga los datos según la fuente seleccionada y actualiza el dashboard
- * @param {string} source - Fuente de datos ('csv' o 'json')
+ * Procesa un archivo cargado y actualiza el dashboard
+ * @param {File} file - Archivo cargado
+ * @param {string} type - Tipo de archivo ('csv' o 'json')
  */
-async function loadData(source) {
-    try {
-        let rawData;
-        
-        if (source === 'csv') {
-            rawData = await loadCSV('data/ventas.csv');
-        } else {
-            rawData = await loadJSON('data/ventas.json');
+function processFile(file, type) {
+    const reader = new FileReader();
+    
+    reader.onload = function(e) {
+        try {
+            hideError();
+            
+            let rawData;
+            
+            if (type === 'csv') {
+                rawData = parseCSV(e.target.result);
+            } else {
+                rawData = parseJSON(e.target.result);
+            }
+            
+            // Validar datos
+            const validation = validateData(rawData);
+            if (!validation.valid) {
+                showError(validation.message);
+                return;
+            }
+            
+            // Procesar datos
+            const processedData = processData(rawData);
+            
+            // Actualizar interfaz
+            updateMetrics(processedData);
+            createBarChart(processedData);
+            createLineChart(processedData);
+            
+            // Scroll suave al inicio del dashboard
+            window.scrollTo({ 
+                top: 0, 
+                behavior: 'smooth' 
+            });
+            
+        } catch (error) {
+            showError(error.message);
+            console.error('Error al procesar archivo:', error);
         }
-        
-        const processedData = processData(rawData);
-        
-        // Actualizar métricas
-        updateMetrics(processedData);
-        
-        // Crear gráficos
-        createBarChart(processedData);
-        createLineChart(processedData);
-        
-    } catch (error) {
-        console.error('Error al cargar datos:', error);
-        alert('Error al cargar los datos. Por favor, verifica que los archivos existan.');
-    }
+    };
+    
+    reader.onerror = function() {
+        showError('Error al leer el archivo. Por favor, intenta nuevamente.');
+    };
+    
+    reader.readAsText(file);
 }
 
 /**
  * Inicializa el dashboard cuando se carga la página
  */
 document.addEventListener('DOMContentLoaded', () => {
-    // Cargar datos iniciales (CSV por defecto)
-    loadData('csv');
+    // Input para archivo CSV
+    const csvInput = document.getElementById('csvFile');
+    const csvFileName = document.getElementById('csvFileName');
     
-    // Agregar listener al selector de fuente de datos
-    const dataSourceSelect = document.getElementById('dataSource');
-    dataSourceSelect.addEventListener('change', (e) => {
-        loadData(e.target.value);
-    });
+    if (csvInput) {
+        csvInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                csvFileName.textContent = `✓ ${file.name}`;
+                processFile(file, 'csv');
+            }
+        });
+    }
+    
+    // Input para archivo JSON
+    const jsonInput = document.getElementById('jsonFile');
+    const jsonFileName = document.getElementById('jsonFileName');
+    
+    if (jsonInput) {
+        jsonInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                jsonFileName.textContent = `✓ ${file.name}`;
+                processFile(file, 'json');
+            }
+        });
+    }
+    
+    // Inicializar gráfico de ondas si el canvas existe
+    const waveCanvas = document.getElementById('waveChart');
+    if (waveCanvas) {
+        // El gráfico de ondas se creará cuando se carguen los datos
+    }
 });
-

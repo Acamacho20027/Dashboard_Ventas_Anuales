@@ -4,58 +4,139 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard de Ventas Anuales</title>
+    <link rel="stylesheet" href="css/dashboard.css">
     <link rel="stylesheet" href="css/styles.css">
-    <!-- Chart.js desde CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
-<body>
-    <div class="container">
+<body class="dashboard-body">
+    <!-- Sidebar Izquierdo -->
+    <aside class="sidebar">
+        <div class="sidebar-icons">
+            <div class="sidebar-icon active">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3 3H10V10H3V3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M14 3H21V10H14V3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M3 14H10V21H3V14Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M14 14H21V21H14V14Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div class="sidebar-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3 3V21H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M7 16L12 11L16 15L21 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div class="sidebar-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M14 2V8H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div class="sidebar-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 6V12L16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+        </div>
+        <div class="sidebar-footer">
+            <div class="sidebar-user">
+                <div class="user-avatar">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 21V19C20 17.9391 19.5786 16.9217 18.8284 16.1716C18.0783 15.4214 17.0609 15 16 15H8C6.93913 15 5.92172 15.4214 5.17157 16.1716C4.42143 16.9217 4 17.9391 4 19V21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M12 11C14.2091 11 16 9.20914 16 7C16 4.79086 14.2091 3 12 3C9.79086 3 8 4.79086 8 7C8 9.20914 9.79086 11 12 11Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            </div>
+            <p class="sidebar-text">ANÁLISIS DE VENTAS EN TIEMPO REAL</p>
+        </div>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="main-content">
         <!-- Header -->
-        <header>
-            <h1>Dashboard de Ventas Anuales</h1>
-            <p class="subtitle">Análisis visual de ventas utilizando datos locales</p>
+        <header class="main-header">
+            <div class="header-left">
+                <div class="logo">Dashboard Ventas</div>
+                <nav class="main-nav">
+                    <a href="index.html" class="nav-item active">Inicio</a>
+                    <a href="dashboard.html" class="nav-item">Análisis</a>
+                    <a href="#" class="nav-item">Reportes</a>
+                    <a href="#" class="nav-item">Historial</a>
+                </nav>
+            </div>
         </header>
 
-        <!-- Selector de fuente de datos -->
-        <div class="data-selector">
-            <label for="dataSource">Fuente de datos:</label>
-            <select id="dataSource">
-                <option value="csv">CSV</option>
-                <option value="json">JSON</option>
-            </select>
+        <!-- Título Principal -->
+        <div class="main-title-section">
+            <h1 class="main-title">Dashboard de Ventas Anuales</h1>
+            <p class="main-subtitle">Análisis y visualización de datos de ventas a partir de archivos CSV y JSON</p>
         </div>
 
-        <!-- Sección de métricas -->
-        <section class="metrics">
-            <div class="metric-card">
-                <h3>Total Anual</h3>
-                <p class="metric-value" id="totalAnual">$0</p>
-            </div>
-            <div class="metric-card">
-                <h3>Promedio Mensual</h3>
-                <p class="metric-value" id="promedioMensual">$0</p>
+        <!-- Descripción Principal -->
+        <section class="landing-hero">
+            <div class="glass-card description-main">
+                <p class="description-text">
+                    Esta aplicación permite analizar información de ventas anuales mediante la carga de archivos CSV o JSON. 
+                    A partir de los datos proporcionados, el sistema genera métricas clave y gráficos interactivos que facilitan 
+                    la comprensión del comportamiento de las ventas a lo largo del año.
+                </p>
+                <div class="cta-section">
+                    <a href="dashboard.html" class="cta-button">
+                        <span>Iniciar Análisis</span>
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M7.5 15L12.5 10L7.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </a>
+                </div>
             </div>
         </section>
 
-        <!-- Sección de gráficos -->
-        <section class="charts">
-            <div class="chart-container">
-                <h2>Ventas por Mes</h2>
-                <canvas id="barChart"></canvas>
-            </div>
-            <div class="chart-container">
-                <h2>Tendencia Anual</h2>
-                <canvas id="lineChart"></canvas>
+        <!-- Sección "¿Cómo funciona?" -->
+        <section class="how-it-works-section">
+            <h2 class="section-title-landing">¿Cómo funciona?</h2>
+            <div class="steps-grid">
+                <div class="glass-card step-card-landing">
+                    <div class="step-icon-landing">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M14 2H6C5.46957 2 4.96086 2.21071 4.58579 2.58579C4.21071 2.96086 4 3.46957 4 4V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V8L14 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M14 2V8H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="step-number-landing">1</div>
+                    <h3>Sube tu archivo</h3>
+                    <p>Sube un archivo CSV o JSON con ventas mensuales. El archivo debe contener los campos: Mes y Total de ventas.</p>
+                </div>
+                <div class="glass-card step-card-landing">
+                    <div class="step-icon-landing">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="step-number-landing">2</div>
+                    <h3>Procesamiento automático</h3>
+                    <p>El sistema procesa la información de forma automática, validando el formato y estructura de los datos.</p>
+                </div>
+                <div class="glass-card step-card-landing">
+                    <div class="step-icon-landing">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M3 3V21H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M7 16L12 11L16 15L21 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M21 10V3H14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="step-number-landing">3</div>
+                    <h3>Visualización interactiva</h3>
+                    <p>Se generan métricas clave y gráficos interactivos que facilitan el análisis y la toma de decisiones.</p>
+                </div>
             </div>
         </section>
 
         <!-- Footer -->
-        <footer>
+        <footer class="landing-footer">
             <p>Proyecto de portafolio – Ingeniería en Sistemas</p>
         </footer>
-    </div>
-
-    <script src="js/app.js"></script>
+    </main>
 </body>
 </html>
-
