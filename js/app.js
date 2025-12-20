@@ -157,6 +157,33 @@ function parseJSON(text) {
 }
 
 /**
+ * Guarda el análisis en el historial
+ * @param {Array} data - Datos originales del análisis
+ * @param {string} source - Fuente de los datos (nombre del archivo)
+ */
+function saveToHistory(data, source) {
+    try {
+        const history = JSON.parse(localStorage.getItem('analysisHistory') || '[]');
+        const analysis = {
+            id: Date.now(),
+            date: new Date().toISOString(),
+            data: data,
+            total: data.reduce((sum, item) => sum + (parseFloat(item['Total de ventas'] || item.ventas || item.total || 0)), 0),
+            source: source || 'Archivo cargado'
+        };
+        
+        history.unshift(analysis);
+        
+        // Limitar a 50 análisis
+        const limitedHistory = history.slice(0, 50);
+        
+        localStorage.setItem('analysisHistory', JSON.stringify(limitedHistory));
+    } catch (e) {
+        console.error('Error al guardar en historial:', e);
+    }
+}
+
+/**
  * Procesa los datos de ventas y los ordena por mes
  * @param {Array} data - Array de objetos con datos de ventas
  * @returns {Array} - Array ordenado con ventas por mes
@@ -488,6 +515,9 @@ function processFile(file, type) {
             // Procesar datos
             const processedData = processData(rawData);
             
+            // Guardar en historial
+            saveToHistory(rawData, file.name);
+            
             // Actualizar interfaz
             updateMetrics(processedData);
             createBarChart(processedData);
@@ -536,6 +566,9 @@ async function loadBoostMode() {
         
         // Procesar datos
         const processedData = processData(rawData);
+        
+        // Guardar en historial
+        saveToHistory(rawData, 'Modo Boost - ventas_prueba.json');
         
         // Actualizar interfaz
         updateMetrics(processedData);
