@@ -339,6 +339,11 @@ function createBarChart(data) {
     const labels = data.map(item => item.mes);
     const ventas = data.map(item => item.ventas);
     
+    // Detectar modo claro
+    const isLightMode = document.documentElement.getAttribute('data-theme') === 'light';
+    const tickColor = isLightMode ? '#000000' : 'rgba(255, 255, 255, 0.7)';
+    const gridColor = isLightMode ? 'rgba(0, 0, 0, 0.1)' : 'rgba(255, 255, 255, 0.1)';
+    
     barChart = new Chart(ctx, {
         type: 'bar',
         data: {
@@ -375,22 +380,22 @@ function createBarChart(data) {
             scales: {
                 x: {
                     ticks: {
-                        color: 'rgba(255, 255, 255, 0.7)'
+                        color: tickColor
                     },
                     grid: {
-                        color: 'rgba(255, 255, 255, 0.1)'
+                        color: gridColor
                     }
                 },
                 y: {
                     beginAtZero: true,
                     ticks: {
-                        color: 'rgba(255, 255, 255, 0.7)',
+                        color: tickColor,
                         callback: function(value) {
                             return formatCurrency(value);
                         }
                     },
                     grid: {
-                        color: 'rgba(255, 255, 255, 0.1)'
+                        color: gridColor
                     }
                 }
             }
@@ -412,6 +417,11 @@ function createLineChart(data) {
     
     const labels = data.map(item => item.mes);
     const ventas = data.map(item => item.ventas);
+    
+    // Detectar modo claro
+    const isLightMode = document.documentElement.getAttribute('data-theme') === 'light';
+    const tickColor = isLightMode ? '#000000' : 'rgba(255, 255, 255, 0.5)';
+    const gridColor = isLightMode ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.05)';
     
     lineChart = new Chart(ctx, {
         type: 'line',
@@ -455,7 +465,7 @@ function createLineChart(data) {
             scales: {
                 x: {
                     ticks: {
-                        color: 'rgba(255, 255, 255, 0.5)',
+                        color: tickColor,
                         font: {
                             size: 10
                         }
@@ -467,7 +477,7 @@ function createLineChart(data) {
                 y: {
                     beginAtZero: true,
                     ticks: {
-                        color: 'rgba(255, 255, 255, 0.5)',
+                        color: tickColor,
                         font: {
                             size: 10
                         },
@@ -477,7 +487,7 @@ function createLineChart(data) {
                         }
                     },
                     grid: {
-                        color: 'rgba(255, 255, 255, 0.05)'
+                        color: gridColor
                     }
                 }
             }

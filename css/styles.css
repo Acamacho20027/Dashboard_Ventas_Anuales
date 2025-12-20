@@ -244,3 +244,48 @@
         height: 64px;
     }
 }
+
+/* Ajustes para modo claro en landing page */
+[data-theme="light"] .description-text {
+    color: var(--text-secondary);
+}
+
+[data-theme="light"] .cta-button {
+    color: #ffffff;
+}
+
+[data-theme="light"] .section-title-landing {
+    color: var(--text-primary);
+}
+
+[data-theme="light"] .step-card-landing {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(148, 163, 184, 0.4);
+}
+
+[data-theme="light"] .step-card-landing h3 {
+    color: #000000;
+}
+
+[data-theme="light"] .step-card-landing p {
+    color: var(--text-secondary);
+}
+
+[data-theme="light"] .step-icon-landing {
+    color: var(--accent-primary);
+}
+
+[data-theme="light"] .step-number-landing {
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+[data-theme="light"] .landing-footer {
+    border-top: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+[data-theme="light"] .landing-footer p {
+    color: var(--text-muted);
+}
