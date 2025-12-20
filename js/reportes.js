@@ -37,7 +37,23 @@ function formatDate(date) {
  * Carga datos desde localStorage o archivos de ejemplo
  */
 function loadReportData() {
-    // Intentar cargar desde localStorage
+    // Intentar cargar el último análisis del historial
+    const historyData = localStorage.getItem('analysisHistory');
+    if (historyData) {
+        try {
+            const history = JSON.parse(historyData);
+            if (history && history.length > 0) {
+                // El primer elemento es el más reciente
+                const lastAnalysis = history[0];
+                reportData = lastAnalysis.data;
+                return reportData;
+            }
+        } catch (e) {
+            console.error('Error al parsear historial:', e);
+        }
+    }
+    
+    // Intentar cargar desde localStorage (compatibilidad con versión anterior)
     const savedData = localStorage.getItem('salesData');
     if (savedData) {
         try {
@@ -635,7 +651,7 @@ function generatePDFContent(data, stats, period) {
         </div>
         
         <div class="footer">
-            <p>Dashboard de Ventas Anuales - Proyecto de portafolio</p>
+            <p>&copy; 2026 Andres Camacho Sánchez | +506 8417-1935</p>
         </div>
     </div>
 </body>
@@ -659,7 +675,15 @@ function viewReport(reportId) {
  */
 document.addEventListener('DOMContentLoaded', () => {
     // Cargar datos
-    loadReportData();
+    const data = loadReportData();
+    
+    // Si hay datos, generar el reporte automáticamente
+    if (data && data.length > 0) {
+        // Esperar un momento para que el DOM esté completamente listo
+        setTimeout(() => {
+            generateReport();
+        }, 100);
+    }
     
     // Botón generar reporte
     const generateBtn = document.getElementById('generateReportBtn');
