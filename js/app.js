@@ -214,7 +214,7 @@ function createWaveChart() {
     function animate() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         
-        ctx.strokeStyle = '#820933';
+        ctx.strokeStyle = '#06b6d4';
         ctx.lineWidth = 2;
         ctx.beginPath();
         
@@ -235,7 +235,7 @@ function createWaveChart() {
         
         // Efecto de glow
         ctx.shadowBlur = 10;
-        ctx.shadowColor = '#820933';
+        ctx.shadowColor = '#06b6d4';
         ctx.stroke();
         ctx.shadowBlur = 0;
         
@@ -270,7 +270,7 @@ function updateMetrics(data) {
         
         comparisonPercentEl.textContent = comparisonPercent + '%';
         comparisonArrow.style.transform = diff >= 0 ? 'rotate(0deg)' : 'rotate(180deg)';
-                comparisonArrow.style.color = diff >= 0 ? '#10b981' : '#820933';
+                comparisonArrow.style.color = diff >= 0 ? '#10b981' : '#06b6d4';
         
         // Actualizar barras de comparación
         const maxValue = Math.max(currentMonth, prevMonth);
@@ -319,8 +319,8 @@ function createBarChart(data) {
             datasets: [{
                 label: 'Ventas Mensuales',
                 data: ventas,
-                backgroundColor: 'rgba(130, 9, 51, 0.7)',
-                borderColor: '#820933',
+                backgroundColor: 'rgba(6, 182, 212, 0.7)',
+                borderColor: '#06b6d4',
                 borderWidth: 2,
                 borderRadius: 8
             }]
@@ -336,7 +336,7 @@ function createBarChart(data) {
                     backgroundColor: 'rgba(30, 35, 60, 0.95)',
                     titleColor: '#ffffff',
                     bodyColor: '#ffffff',
-                    borderColor: '#820933',
+                    borderColor: '#06b6d4',
                     borderWidth: 1,
                     callbacks: {
                         label: function(context) {
@@ -393,14 +393,14 @@ function createLineChart(data) {
             datasets: [{
                 label: 'Tendencia de Ventas',
                 data: ventas,
-                borderColor: '#820933',
-                backgroundColor: 'rgba(130, 9, 51, 0.2)',
+                borderColor: '#06b6d4',
+                backgroundColor: 'rgba(6, 182, 212, 0.2)',
                 borderWidth: 2,
                 fill: true,
                 tension: 0.4,
                 pointRadius: 3,
                 pointHoverRadius: 5,
-                pointBackgroundColor: '#820933',
+                pointBackgroundColor: '#06b6d4',
                 pointBorderColor: '#ffffff',
                 pointBorderWidth: 2
             }]
@@ -416,7 +416,7 @@ function createLineChart(data) {
                     backgroundColor: 'rgba(30, 35, 60, 0.95)',
                     titleColor: '#ffffff',
                     bodyColor: '#ffffff',
-                    borderColor: '#820933',
+                    borderColor: '#06b6d4',
                     borderWidth: 1,
                     callbacks: {
                         label: function(context) {
@@ -513,6 +513,74 @@ function processFile(file, type) {
 }
 
 /**
+ * Carga el archivo JSON de prueba automáticamente
+ */
+async function loadBoostMode() {
+    try {
+        hideError();
+        
+        // Cargar el archivo JSON de prueba
+        const response = await fetch('data/ventas_prueba.json');
+        if (!response.ok) {
+            throw new Error('No se pudo cargar el archivo de prueba');
+        }
+        
+        const rawData = await response.json();
+        
+        // Validar datos
+        const validation = validateData(rawData);
+        if (!validation.valid) {
+            showError(validation.message);
+            return;
+        }
+        
+        // Procesar datos
+        const processedData = processData(rawData);
+        
+        // Actualizar interfaz
+        updateMetrics(processedData);
+        createBarChart(processedData);
+        createLineChart(processedData);
+        
+        // Actualizar el valor del slider a máximo (simulando 240W)
+        const slider = document.getElementById('viewModeSlider');
+        if (slider) {
+            slider.value = 100;
+        }
+        
+        // Actualizar el texto del valor
+        const settingValue = document.querySelector('.setting-value');
+        if (settingValue) {
+            settingValue.textContent = '240W';
+            settingValue.style.color = '#10b981';
+        }
+        
+        // Scroll suave al inicio del dashboard
+        window.scrollTo({ 
+            top: 0, 
+            behavior: 'smooth' 
+        });
+        
+        // Mostrar mensaje de éxito
+        const boostBtn = document.getElementById('boostBtn');
+        if (boostBtn) {
+            const originalText = boostBtn.querySelector('span').textContent;
+            boostBtn.querySelector('span').textContent = '✓ Modo Boost Activado';
+            boostBtn.style.opacity = '0.8';
+            
+            setTimeout(() => {
+                boostBtn.querySelector('span').textContent = originalText;
+                boostBtn.style.opacity = '1';
+            }, 2000);
+        }
+        
+    } catch (error) {
+        console.error('Error al cargar modo boost:', error);
+        showError('Error al cargar los datos de prueba. Verifica que el archivo exista.');
+    }
+}
+
+/**
  * Inicializa el dashboard cuando se carga la página
  */
 document.addEventListener('DOMContentLoaded', () => {
@@ -540,6 +608,34 @@ document.addEventListener('DOMContentLoaded', () => {
             if (file) {
                 jsonFileName.textContent = `✓ ${file.name}`;
                 processFile(file, 'json');
+            }
+        });
+    }
+    
+    // Botón Modo Boost
+    const boostBtn = document.getElementById('boostBtn');
+    if (boostBtn) {
+        boostBtn.addEventListener('click', function() {
+            loadBoostMode();
+        });
+    }
+    
+    // Slider de modo de visualización
+    const viewModeSlider = document.getElementById('viewModeSlider');
+    const settingValue = document.querySelector('.setting-value');
+    
+    if (viewModeSlider && settingValue) {
+        viewModeSlider.addEventListener('input', function(e) {
+            const value = parseInt(e.target.value);
+            // Convertir el valor del slider (0-100) a un rango de 15W-30W
+            const wattage = Math.round(15 + (value / 100) * 15);
+            settingValue.textContent = `${wattage}W`;
+            
+            // Si está en el máximo, mostrar en verde
+            if (value >= 90) {
+                settingValue.style.color = '#10b981';
+            } else {
+                settingValue.style.color = 'inherit';
             }
         });
     }

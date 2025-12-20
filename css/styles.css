@@ -27,20 +27,43 @@
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    background: var(--accent-orange);
+    background: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%);
     color: var(--text-primary);
     padding: 18px 40px;
-    border-radius: 12px;
+    border-radius: 16px;
     font-size: 1.1rem;
     font-weight: 600;
     text-decoration: none;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 20px var(--accent-orange-glow);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 
+        0 4px 20px rgba(6, 182, 212, 0.4),
+        0 2px 8px rgba(6, 182, 212, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    position: relative;
+    overflow: hidden;
+}
+
+.cta-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+.cta-button:hover::before {
+    left: 100%;
 }
 
 .cta-button:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 6px 30px var(--accent-orange-glow);
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 
+        0 8px 40px rgba(6, 182, 212, 0.5),
+        0 4px 16px rgba(6, 182, 212, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .cta-button svg {
@@ -75,36 +98,56 @@
     position: relative;
     padding: 40px 32px;
     text-align: center;
-    transition: all 0.3s ease;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+}
+
+.step-card-landing::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.step-card-landing:hover::before {
+    left: 100%;
 }
 
 .step-card-landing:hover {
-    transform: translateY(-8px);
-    border-color: rgba(130, 9, 51, 0.3);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), 0 0 30px var(--accent-orange-glow);
+    transform: translateY(-8px) scale(1.02);
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 
+        0 20px 60px rgba(0, 0, 0, 0.2),
+        0 8px 24px rgba(0, 0, 0, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 0 40px rgba(130, 9, 51, 0.15);
 }
 
 .step-icon-landing {
     width: 80px;
     height: 80px;
     margin: 0 auto 24px;
-    background: linear-gradient(135deg, rgba(130, 9, 51, 0.2), rgba(160, 26, 61, 0.2));
-    border: 2px solid var(--accent-orange);
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(139, 92, 246, 0.2));
+    border: 2px solid #06b6d4;
     border-radius: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--accent-orange);
-    box-shadow: 0 0 20px var(--accent-orange-glow);
+    color: #06b6d4;
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
 }
 
 .step-number-landing {
     position: absolute;
-    top: -15px;
-    right: 24px;
+    top: 16px;
+    right: 16px;
     width: 40px;
     height: 40px;
-    background: var(--accent-orange);
+    background: linear-gradient(135deg, #06b6d4 0%, #8b5cf6 100%);
     color: var(--text-primary);
     border-radius: 50%;
     display: flex;
@@ -112,7 +155,8 @@
     justify-content: center;
     font-size: 1.2rem;
     font-weight: 700;
-    box-shadow: 0 4px 20px var(--accent-orange-glow);
+    box-shadow: 0 4px 20px rgba(6, 182, 212, 0.4);
+    z-index: 10;
 }
 
 .step-card-landing h3 {
